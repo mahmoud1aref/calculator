@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>آلة حاسبة</title>
+<meta name="claude:search" content="Casio-style pocket calculator with an LCD screen, solar panel and rubber keys. Do basic arithmetic, percent, square root, squares and brackets. Works on phones and can be added to the home screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2b2e33">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --page:#d9dbd6; --body:#2b2e33; --body2:#1d1f23; --lcd:#b9c7a4; --lcd-ink:#1e261a;
+  --key:#3b3f46; --key-top:#4a4f58; --num:#e9e9e4; --num-top:#f6f6f2; --num-ink:#1d1f23;
+  --op:#f0a030; --op-top:#f7b64f; --del:#c8372d; --del-top:#dd4a3f; --eq:#2f6fb0; --eq-top:#4486c9;
+  --ink:#f2f2ee;
+}
+@media (prefers-color-scheme: dark){:root{--page:#0f1012}}
+:root[data-theme="dark"]{--page:#0f1012}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--page);display:flex;align-items:center;justify-content:center;font-family:"Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.calc{width:min(100vw,400px);height:min(100%,760px);max-height:100%;background:linear-gradient(160deg,var(--body),var(--body2));border-radius:26px;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+@media (max-width:420px){.calc{border-radius:0;width:100vw}}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--ink);padding:0 2px}
+.brand{font-weight:800;letter-spacing:.14em;font-size:15px;font-style:italic}
+.model{font-size:11px;opacity:.65;letter-spacing:.08em}
+.solar{width:92px;height:30px;border-radius:5px;background:repeating-linear-gradient(90deg,#3a2a24 0 22px,#150f0d 22px 24px);border:2px solid #0b0b0c;box-shadow:inset 0 0 8px rgba(0,0,0,.7)}
+.lcd{background:var(--lcd);color:var(--lcd-ink);border-radius:10px;border:3px solid #0d0f10;padding:10px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);font-family:"Courier New",ui-monospace,monospace;direction:ltr;text-align:right;overflow:hidden}
+.expr{font-size:17px;opacity:.7;min-height:22px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.expr::-webkit-scrollbar{display:none}
+.res{font-size:44px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.1}
+.keys{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;direction:ltr}
+button{font:inherit;border:0;border-radius:12px;font-size:24px;font-weight:700;cursor:pointer;color:var(--ink);background:linear-gradient(var(--key-top),var(--key));box-shadow:0 4px 0 #14161a,0 6px 8px rgba(0,0,0,.4);transition:transform .05s,box-shadow .05s;min-height:48px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #14161a}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.n{background:linear-gradient(var(--num-top),var(--num));color:var(--num-ink);box-shadow:0 4px 0 #8d8d88,0 6px 8px rgba(0,0,0,.4)}
+button.n:active{box-shadow:0 1px 0 #8d8d88}
+button.o{background:linear-gradient(var(--op-top),var(--op));color:#2a1a00;box-shadow:0 4px 0 #9a5f0f,0 6px 8px rgba(0,0,0,.4)}
+button.o:active{box-shadow:0 1px 0 #9a5f0f}
+button.d{background:linear-gradient(var(--del-top),var(--del));box-shadow:0 4px 0 #7a1f18,0 6px 8px rgba(0,0,0,.4)}
+button.d:active{box-shadow:0 1px 0 #7a1f18}
+button.e{background:linear-gradient(var(--eq-top),var(--eq));box-shadow:0 4px 0 #1b4673,0 6px 8px rgba(0,0,0,.4)}
+button.e:active{box-shadow:0 1px 0 #1b4673}
+button.s{font-size:19px}
+</style>
+</head>
+<body>
+<div class="calc" role="application" aria-label="آلة حاسبة">
+  <div class="top">
+    <div><div class="brand">CASIO-STYLE</div><div class="model">SL-300 · TWO WAY POWER</div></div>
+    <div class="solar" aria-hidden="true"></div>
+  </div>
+  <div class="lcd" aria-live="polite">
+    <div class="expr" id="expr"></div>
+    <div class="res" id="res">0</div>
+  </div>
+  <div class="keys" id="keys">
+    <button class="d" data-k="AC">AC</button>
+    <button class="d" data-k="DEL">DEL</button>
+    <button class="s" data-k="(">(</button>
+    <button class="s" data-k=")">)</button>
+
+    <button class="s" data-k="√(">√</button>
+    <button class="s" data-k="^2">x²</button>
+    <button class="s" data-k="%">%</button>
+    <button class="o" data-k="÷">÷</button>
+
+    <button class="n" data-k="7">7</button>
+    <button class="n" data-k="8">8</button>
+    <button class="n" data-k="9">9</button>
+    <button class="o" data-k="×">×</button>
+
+    <button class="n" data-k="4">4</button>
+    <button class="n" data-k="5">5</button>
+    <button class="n" data-k="6">6</button>
+    <button class="o" data-k="−">−</button>
+
+    <button class="n" data-k="1">1</button>
+    <button class="n" data-k="2">2</button>
+    <button class="n" data-k="3">3</button>
+    <button class="o" data-k="+">+</button>
+
+    <button class="n" data-k="0">0</button>
+    <button class="n" data-k=".">.</button>
+    <button class="s" data-k="ANS">Ans</button>
+    <button class="e" data-k="=">=</button>
+  </div>
+</div>
+<script>
+(function(){
+  var expr="", ans="0", justEq=false;
+  var elE=document.getElementById("expr"), elR=document.getElementById("res");
+  function show(r){
+    elE.textContent=expr; elE.scrollLeft=elE.scrollWidth;
+    var t=r!==undefined?r:(expr?preview():ans);
+    elR.textContent=t;
+    elR.style.fontSize=t.length>12?"26px":t.length>9?"34px":"44px";
+  }
+  function fmt(v){
+    if(!isFinite(v)) return "Math ERROR";
+    v=parseFloat(v.toPrecision(12));
+    var s=String(v);
+    if(s.indexOf("e")>-1) return v.toExponential(6).replace(/\.?0+e/,"e");
+    return s;
+  }
+  function calc(src){
+    var s=src.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-")
+      .replace(/√\(/g,"Math.sqrt(").replace(/\^/g,"**").replace(/%/g,"/100")
+      .replace(/Ans/g,"("+ans+")");
+    var open=(s.match(/\(/g)||[]).length, close=(s.match(/\)/g)||[]).length;
+    for(var i=close;i<open;i++) s+=")";
+    s=s.replace(/(\d|\))(\(|Math)/g,"$1*$2");
+    if(!/^(?:Math\.sqrt|[0-9+\-*\/().\s])+$/.test(s)) throw 0;
+    var v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=="number"||isNaN(v)) throw 0;
+    return v;
+  }
+  function preview(){
+    try{ return fmt(calc(expr)); }catch(e){ return elR.textContent; }
+  }
+  function press(k){
+    var isOp=/^[÷×−+]$/.test(k);
+    if(k==="AC"){expr="";ans="0";justEq=false;show("0");return;}
+    if(k==="DEL"){
+      if(justEq){expr="";justEq=false;show();return;}
+      if(/Ans$/.test(expr)) expr=expr.slice(0,-3);
+      else if(/√\($/.test(expr)) expr=expr.slice(0,-2);
+      else expr=expr.slice(0,-1);
+      show(expr?undefined:"0");return;
+    }
+    if(k==="="){
+      if(!expr)return;
+      try{
+        var v=fmt(calc(expr));
+        if(v==="Math ERROR"){show(v);expr="";return;}
+        elE.textContent=expr+" =";
+        ans=v; expr=""; justEq=true;
+        elR.textContent=v;
+        elR.style.fontSize=v.length>12?"26px":v.length>9?"34px":"44px";
+      }catch(e){elE.textContent=expr;elR.textContent="Syntax ERROR";elR.style.fontSize="30px";}
+      return;
+    }
+    if(justEq){
+      if(isOp||k==="%"||k==="^2"){expr="Ans";}
+      justEq=false;
+    }
+    if(k==="ANS"){expr+="Ans";}
+    else if(isOp){
+      if(!expr){ if(k==="−")expr="−"; else expr="Ans"+k; }
+      else if(/[÷×−+]$/.test(expr)) expr=expr.slice(0,-1)+k;
+      else expr+=k;
+    }
+    else if(k==="."){
+      var last=expr.split(/[÷×−+()^%]/).pop();
+      if(last.indexOf(".")>-1)return;
+      expr+=(last===""?"0.":".");
+    }
+    else expr+=k;
+    show();
+  }
+  document.getElementById("keys").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b)return;
+    press(b.getAttribute("data-k"));
+    if(navigator.vibrate){try{navigator.vibrate(8);}catch(_){}}
+  });
+  document.addEventListener("keydown",function(e){
+    var k=e.key;
+    if(/^[0-9().%]$/.test(k)) press(k);
+    else if(k==="+")press("+");
+    else if(k==="-")press("−");
+    else if(k==="*")press("×");
+    else if(k==="/"){e.preventDefault();press("÷");}
+    else if(k==="Enter"||k==="="){e.preventDefault();press("=");}
+    else if(k==="Backspace")press("DEL");
+    else if(k==="Escape"||k==="Delete")press("AC");
+  });
+  show("0");
+})();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
